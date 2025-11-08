@@ -43,6 +43,10 @@ export class Complaint extends Document {
     rawPayload?: any;
 
     @Prop() attempts?: number;
+    description: any;
+    complainantName: any;
+    title: any;
+    complainantEmail: string;
 }
 
 export const ComplaintSchema = SchemaFactory.createForClass(Complaint);

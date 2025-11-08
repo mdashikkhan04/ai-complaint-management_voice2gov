@@ -1,5 +1,26 @@
+# version: '3.8'
+# services:
+#   mongo:
+#     image: mongo:6
+#     restart: unless-stopped
+#     volumes:
+#       - mongo_data:/data/db
+#     ports:
+#       - "27017:27017"
+
+#   redis:
+#     image: redis:7
+#     restart: unless-stopped
+#     ports:
+#       - "6379:6379"
+
+# volumes:
+#   mongo_data:
+
 version: '3.8'
+
 services:
+  # --- Existing Database Services ---
   mongo:
     image: mongo:6
     restart: unless-stopped
@@ -13,6 +34,29 @@ services:
     restart: unless-stopped
     ports:
       - "6379:6379"
+
+  # --- NEW: NestJS Backend Service ---
+  voice2gov-server:
+    build:
+      context: ./voice2gov-server # Build context set to the backend folder
+    restart: always
+    ports:
+      - "3000:3000" # <--- হোস্ট পোর্ট 3000, কনটেইনার পোর্ট 3000 (Flutter এখন কানেক্ট করতে পারবে)
+    depends_on:
+      - mongo
+      - redis
+      - ai-model # Ensure the model is running before the backend starts
+
+  # --- NEW: AI Model Service ---
+  ai-model:
+    build:
+      context: ./ai-model # Build context set to the ai-model folder
+    restart: always
+    ports:
+      - "8000:8000" # <--- হোস্ট পোর্ট 8000, কনটেইনার পোর্ট 8000
+    # মডেল লোড করার জন্য যথেষ্ট মেমরি প্রয়োজন
+    # environment: 
+    #   - OMP_NUM_THREADS=4 
 
 volumes:
   mongo_data:
